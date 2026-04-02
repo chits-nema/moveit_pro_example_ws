@@ -66,9 +66,9 @@
           topic_name="/wrist_camera/points"
         />
         <Action
-          ID="CreateStampedPose"
+          ID="CreatePoseStamped"
           reference_frame="ridgeback_base_link"
-          stamped_pose="{robot_pose}"
+          pose_stamped="{robot_pose}"
           orientation_xyzw="0;0;0;1"
           position_xyz="0;0;0"
         />

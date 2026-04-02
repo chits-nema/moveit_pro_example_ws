@@ -15,9 +15,9 @@
       />
       <!--Crop outliers from our region of interest-->
       <Action
-        ID="CreateStampedPose"
+        ID="CreatePoseStamped"
         reference_frame="world"
-        stamped_pose="{crop_pose_centroid}"
+        pose_stamped="{crop_pose_centroid}"
         position_xyz="-11;2.75;0"
       />
       <Action
