@@ -36,6 +36,7 @@ from launch.actions import (
     GroupAction,
     IncludeLaunchDescription,
     SetEnvironmentVariable,
+    TimerAction,
 )
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -127,7 +128,7 @@ def generate_launch_description():
     )
 
     declare_slam_cmd = DeclareLaunchArgument(
-        "slam", default_value="False", description="Whether run a SLAM"
+        "slam", default_value="False", description="Run SLAM"
     )
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
@@ -200,18 +201,23 @@ def generate_launch_description():
                 remappings=remappings,
                 output="screen",
             ),
-            IncludeLaunchDescription(
-                PythonLaunchDescriptionSource(
-                    os.path.join(launch_dir, "slam_launch.py")
-                ),
-                condition=IfCondition(slam),
-                launch_arguments={
-                    "namespace": namespace,
-                    "use_sim_time": use_sim_time,
-                    "autostart": autostart,
-                    "use_respawn": use_respawn,
-                    "params_file": params_file,
-                }.items(),
+            TimerAction(
+                period=10.0,
+                actions=[
+                    IncludeLaunchDescription(
+                        PythonLaunchDescriptionSource(
+                            os.path.join(launch_dir, "slam_launch.py")
+                        ),
+                        condition=IfCondition(slam),
+                        launch_arguments={
+                            "namespace": namespace,
+                            "use_sim_time": use_sim_time,
+                            "autostart": autostart,
+                            "use_respawn": use_respawn,
+                            "params_file": params_file,
+                        }.items(),
+                    )
+                ],
             ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
@@ -256,22 +262,14 @@ def generate_launch_description():
         }.items(),
     )
 
-    # Static TF between mjWorld and map frame
+    # Static TF between mj_world and map frame — anchors the nav2 map frame to the MuJoCo
+    # simulation world.
     static_tf_world_to_map = Node(
         package="tf2_ros",
         executable="static_transform_publisher",
-        name="static_transform_publisher",
+        name="static_tf_world_to_map",
         output="log",
         arguments=["0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "mj_world", "map"],
-    )
-
-    # Static TF between map and odom frame
-    static_tf_map_to_odom = Node(
-        package="tf2_ros",
-        executable="static_transform_publisher",
-        name="static_transform_publisher",
-        output="log",
-        arguments=["0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "map", "odom"],
     )
 
     # QoS relay to bridge BEST_EFFORT odom and IMU to RELIABLE for fuse
@@ -340,7 +338,6 @@ def generate_launch_description():
     # ld.add_action(rviz_cmd)
 
     ld.add_action(static_tf_world_to_map)
-    ld.add_action(static_tf_map_to_odom)
     ld.add_action(sensor_qos_relay)
     ld.add_action(laser_filter_node)
     ld.add_action(fuse_state_estimator)
