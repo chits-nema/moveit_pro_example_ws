@@ -26,12 +26,12 @@ jobs:
     name: Ensure no SSH URLs in .gitmodules
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
       - name: Check .gitmodules file for Git-over-SSH URLs
         run: "! grep 'git@' .gitmodules"
 
   validate_objectives:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
       - uses: PickNikRobotics/moveit_pro_lint@v0.0.1
